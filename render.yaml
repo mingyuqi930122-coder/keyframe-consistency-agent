@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: keyframe-consistency-agent
+    env: node
+    plan: free
+    rootDir: .
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeploy: true
+    envVars:
+      - key: DASHSCOPE_API_KEY
+        sync: false
+      - key: DASHSCOPE_TEXT_MODEL
+        value: qwen-vl-plus
+      - key: DASHSCOPE_REFERENCE_IMAGE_MODEL
+        value: qwen-image-edit-max

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>角色一致性出图工作台</title>
+    <meta
+      name="description"
+      content="上传角色图，填写 5 个场景和 5 类服装，调用通义千问生成 5 条详细提示词，再生成最终图片。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./agent-console.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <div id="toast" class="toast" hidden>5 条详细提示词已生成</div>
+
+      <section class="hero-bar">
+        <div>
+          <p class="eyebrow">角色一致性智能体</p>
+          <h1>角色一致性出图工作台</h1>
+          <p class="hero-copy">
+            上传角色图后，只需要填写 5 个场景和 5 类服装。系统会先根据上传图生成 5 条详细提示词，再把这张角色图直接送进参考图生图链路，尽量保持始终是同一个角色。
+          </p>
+        </div>
+        <div class="hero-tags">
+          <span>上传角色图</span>
+          <span>5 个场景</span>
+          <span>5 类服装</span>
+          <span>通义千问</span>
+          <span>20 张图</span>
+        </div>
+      </section>
+
+      <section class="step-banner">
+        <div class="step-card active-step">
+          <strong>Frame 1</strong>
+          <span>用户填写变量</span>
+        </div>
+        <div class="step-card" id="step-generate">
+          <strong>Frame 2</strong>
+          <span>生成 5 条详细提示词</span>
+        </div>
+        <div class="step-card" id="step-run">
+          <strong>Frame 3</strong>
+          <span>生成最终图片</span>
+        </div>
+      </section>
+
+      <section class="main-grid">
+        <aside class="panel left-panel">
+          <div class="panel-heading">
+            <p class="eyebrow">输入区</p>
+            <h2>只填写变量部分</h2>
+          </div>
+
+          <label class="upload-module" for="reference-upload">
+            <input id="reference-upload" type="file" accept="image/*" />
+            <div class="upload-state" id="upload-state">
+              <strong>点击上传角色参考图</strong>
+              <span>建议上传 1 张主体清晰的角色图片，系统会严格继承这张图里的角色类型与外形</span>
+            </div>
+            <img id="reference-preview" alt="角色图预览" hidden />
+          </label>
+
+          <div class="field-stack">
+            <div class="field">
+              <span>风格约束</span>
+              <div class="segmented-control" id="style-selector">
+                <button class="style-chip is-active" type="button" data-style="三维卡通">三维卡通</button>
+                <button class="style-chip" type="button" data-style="动漫风">动漫风</button>
+              </div>
+            </div>
+
+            <label class="field">
+              <span>5 个场景（用顿号分隔）</span>
+              <input
+                id="scene-pool"
+                type="text"
+                value="公园草地、咖啡店门口、城市街道、卧室地毯、海边木栈道"
+              />
+            </label>
+
+            <label class="field">
+              <span>5 类服装（用顿号分隔）</span>
+              <input
+                id="outfit-pool"
+                type="text"
+                value="牛仔背带裤、条纹毛衣、运动卫衣、雨衣套装、海边度假衬衫"
+              />
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button id="generate-button" class="primary-button">生成详细提示词</button>
+            <button id="run-button" class="primary-button">生成图片</button>
+          </div>
+        </aside>
+
+        <section class="panel center-panel">
+          <div class="panel-heading">
+            <p class="eyebrow">提示词模板</p>
+            <h2>固定公式</h2>
+          </div>
+
+          <section class="prompt-logic-panel formula-panel">
+            <div class="logic-header">
+              <h3>可视化模板</h3>
+              <span>只有括号里的内容是变量</span>
+            </div>
+            <div class="formula-hero">
+              <p id="formula-preview">
+                你是一个提示词专家，你需要严格根据我上传图片中的角色类型与外形，生成这个角色在（三维卡通风格下的公园草地、咖啡店门口、城市街道、卧室地毯、海边木栈道）场景中，穿着（牛仔背带裤、条纹毛衣、运动卫衣、雨衣套装、海边度假衬衫）服装。动作要符合场景逻辑，带有开心、舒服、惬意这类正向情绪，同时通过动作、视线、环境互动与细节描写，让画面更有叙事感和故事感。
+              </p>
+            </div>
+          </section>
+
+          <label class="field">
+            <span>固定提示词模板</span>
+            <textarea id="prompt-template" rows="22" readonly>你是一个提示词专家，你需要严格根据我上传图片中的角色类型与外形，生成这个角色在（{{scene_list}}）场景中，穿着（{{outfit_list}}）服装，整体风格为（{{style_mode}}）。动作需要符合场景逻辑，并带有明显的正向情绪；画面需要通过动作、视线、道具和环境互动形成叙事感。
+
+输出要求：
+1. 必须输出 5 条详细提示词，每条对应 1 个场景和 1 类服装。
+2. 你必须先识别上传图片里的角色类型。如果上传的是动物，就始终保持为同一种动物；如果上传的是柯基，就始终保持为柯基；绝对不能改成人类女孩、男孩或其他人物。
+3. 主角必须始终是同一个角色，不允许改变角色身份、脸部结构、毛发颜色、身体比例和物种类型。
+4. 每条提示词都要补充自然动作、场景细节、镜头感、光线氛围，并严格符合给定风格。
+5. 提示词要适合直接送入生图模型使用。
+6. 动作描写必须符合场景逻辑，像真实会在这个场景里发生的自然行为，而不是为了夸张而硬加跳跃、腾空或无意义的大动作。
+7. 每条提示词都要传达明确的正向情绪，例如开心、舒服、惬意、轻松、满足、好奇、投入，让角色像在享受场景而不是摆拍。
+8. 每条提示词都要有叙事感，像从故事里截取的一瞬间；要交代角色在做什么、为什么这样做、和环境如何互动。
+9. 场景描写必须丰富具体，补充前景、中景、背景、环境材质、天气、光线层次、空间纵深、道具与氛围细节，让画面更满、更有故事感。
+10. 返回 JSON 数组，字段为 scene、outfit、prompt。</textarea>
+          </label>
+        </section>
+
+        <section class="panel right-panel">
+          <div class="panel-heading">
+            <p class="eyebrow">结果区</p>
+            <h2>模型输出</h2>
+          </div>
+
+          <div class="status-bar">
+            <span id="generation-status">先生成 5 条详细提示词，再生成最终图片</span>
+            <span class="status-chip" id="model-chip">模型：通义千问参考图生图</span>
+          </div>
+
+          <div class="results-panel">
+            <div class="json-box-header">
+              <h3>5 条详细提示词展示</h3>
+              <span id="run-status">尚未开始</span>
+            </div>
+            <div id="prompt-loading" class="loading-panel" hidden>
+              <div class="shimmer-card"></div>
+              <div class="shimmer-card"></div>
+              <div class="shimmer-card"></div>
+              <p>提示词正在生成，请稍候...</p>
+            </div>
+            <div id="prompt-results" class="result-grid"></div>
+          </div>
+
+          <div class="results-panel">
+            <div class="json-box-header">
+              <h3>图片生成状态</h3>
+              <span id="image-run-status">尚未开始图片生成</span>
+            </div>
+            <div id="image-status-grid" class="result-grid"></div>
+          </div>
+
+          <div class="gallery-panel">
+            <div class="json-box-header">
+              <h3>图片展示区</h3>
+              <span id="gallery-status">模型返回图片后会显示在这里</span>
+            </div>
+            <div id="gallery-grid" class="gallery-grid"></div>
+            <div class="gallery-actions">
+              <button id="download-all-button" class="ghost-button" type="button">批量下载全部图片</button>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <div id="lightbox" class="lightbox" hidden>
+      <div class="lightbox-backdrop" data-close-lightbox="true"></div>
+      <div class="lightbox-dialog" role="dialog" aria-modal="true" aria-label="图片大图预览">
+        <button id="lightbox-close" class="lightbox-close" type="button" aria-label="关闭大图">×</button>
+        <img id="lightbox-image" alt="大图预览" />
+        <div class="lightbox-footer">
+          <div class="lightbox-meta">
+            <strong id="lightbox-title">预览图片</strong>
+            <span id="lightbox-subtitle">点击右下角可下载原图</span>
+          </div>
+          <button id="lightbox-download" class="primary-button" type="button">下载图片</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./agent-console.js"></script>
+  </body>
+</html>

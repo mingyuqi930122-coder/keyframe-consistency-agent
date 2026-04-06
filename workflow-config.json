@@ -1,0 +1,89 @@
+{
+  "agent_name": "Keyframe Consistency Director",
+  "version": "1.0.0",
+  "objective": "Generate 20 square keyframes with one consistent character across different scenes and actions.",
+  "inputs": {
+    "required": [
+      "reference_image",
+      "character_name",
+      "visual_style",
+      "global_negative_rules"
+    ],
+    "optional": [
+      "brand_tone",
+      "wardrobe_notes",
+      "camera_preferences",
+      "seed_lock"
+    ]
+  },
+  "apps": {
+    "orchestrator": "n8n",
+    "llm_planner": "OpenAI Responses API",
+    "image_generator": "ComfyUI",
+    "review_board": "Figma"
+  },
+  "workflow_steps": [
+    {
+      "id": "ingest_reference",
+      "name": "读取角色参考图",
+      "output": "character_anchor"
+    },
+    {
+      "id": "load_scene_matrix",
+      "name": "读取 20 张场景变量",
+      "output": "frame_jobs"
+    },
+    {
+      "id": "assemble_prompt",
+      "name": "为每个 frame 组装 Prompt",
+      "output": "positive_prompt, negative_prompt, checklist"
+    },
+    {
+      "id": "render_image",
+      "name": "调用图像模型生成 1680x1680 成图",
+      "output": "candidate_image"
+    },
+    {
+      "id": "qa_consistency",
+      "name": "检查主角一致性和 AI 感",
+      "pass_conditions": [
+        "same face identity",
+        "same hairstyle and wardrobe baseline",
+        "scene visibly different",
+        "hands and limbs natural",
+        "no plastic skin or heavy hallucination"
+      ]
+    },
+    {
+      "id": "retry_if_failed",
+      "name": "若未通过，则保留角色锚点并重试",
+      "retry_limit": 3
+    },
+    {
+      "id": "export_delivery",
+      "name": "汇总 20 张图片与 Prompt 文档",
+      "output": "final_delivery_folder"
+    }
+  ],
+  "gates": [
+    {
+      "name": "identity_lock",
+      "rule": "character_anchor cannot be changed after first extraction"
+    },
+    {
+      "name": "scene_diversity",
+      "rule": "at least 5 distinct scene groups"
+    },
+    {
+      "name": "resolution_lock",
+      "rule": "all images must be 1680x1680"
+    }
+  ],
+  "deliverables": [
+    "20 final images",
+    "system prompt",
+    "user prompt template",
+    "workflow diagram",
+    "workflow config json"
+  ]
+}

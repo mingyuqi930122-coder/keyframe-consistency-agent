@@ -1,0 +1,441 @@
+{
+  "name": "Keyframe Consistency Director",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"run_id\": \"={{$now.toISO()}}\",\n  \"character_name\": \"Ava\",\n  \"reference_image\": \"https://your-cdn.example.com/reference/hero.jpg\",\n  \"visual_style\": \"natural cinematic photography, realistic skin texture, grounded wardrobe, low AI feel\",\n  \"global_negative_rules\": \"identity drift, different face, different hairstyle, extra fingers, deformed hands, plastic skin, duplicate limbs, oversharpening, surreal lighting, warped background\",\n  \"seed_lock\": \"same-character-seed-001\"\n}"
+      },
+      "id": "2",
+      "name": "Set Global Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const globalConfig = items[0].json;\nconst frames = [\n  { frame_id: 'S1-F1', scene_name: '城市通勤', action: '走出地铁口并整理衣领', time_of_day: '清晨', shot_type: 'medium full shot', camera_angle: 'slightly low angle', lighting: 'soft natural morning light', mood: '清醒、克制', location_detail: '高密度商务区地铁站出口', props: '通勤包、手机、城市导视牌', retry_count: 0 },\n  { frame_id: 'S1-F2', scene_name: '城市通勤', action: '在路口等待红灯', time_of_day: '早晨', shot_type: 'wide shot', camera_angle: 'street-level eye line', lighting: 'bright overcast daylight', mood: '专注', location_detail: '十字路口斑马线', props: '车流、信号灯、共享单车', retry_count: 0 },\n  { frame_id: 'S1-F3', scene_name: '城市通勤', action: '边走边看手机消息', time_of_day: '早晨', shot_type: 'three-quarter shot', camera_angle: 'handheld side tracking', lighting: 'reflected city light', mood: '进入工作状态', location_detail: '办公楼下的人行道', props: '玻璃幕墙、咖啡杯、行人', retry_count: 0 },\n  { frame_id: 'S1-F4', scene_name: '城市通勤', action: '进入大堂前短暂停步', time_of_day: '上午', shot_type: 'full shot', camera_angle: 'front-facing cinematic', lighting: 'indoor-outdoor mixed light', mood: '沉着', location_detail: '写字楼大堂入口', props: '旋转门、门厅金属材质、安保台', retry_count: 0 },\n  { frame_id: 'S2-F1', scene_name: '办公室工作', action: '坐在工位前打开电脑', time_of_day: '上午', shot_type: 'medium shot', camera_angle: 'over desk front angle', lighting: 'soft window light', mood: '进入专注模式', location_detail: '现代开放式办公室', props: '笔记本电脑、桌灯、便签', retry_count: 0 },\n  { frame_id: 'S2-F2', scene_name: '办公室工作', action: '在白板前讲解想法', time_of_day: '上午', shot_type: 'medium wide shot', camera_angle: 'slightly side angle', lighting: 'neutral office light', mood: '自信、清晰', location_detail: '会议区白板旁', props: '白板笔、贴纸、同事模糊背景', retry_count: 0 },\n  { frame_id: 'S2-F3', scene_name: '办公室工作', action: '低头记录笔记', time_of_day: '下午', shot_type: 'close medium shot', camera_angle: 'top-side angle', lighting: 'calm indoor ambient light', mood: '沉静', location_detail: '会议室长桌一角', props: '纸质笔记本、水杯、平板', retry_count: 0 },\n  { frame_id: 'S2-F4', scene_name: '办公室工作', action: '与同事简短讨论', time_of_day: '下午', shot_type: 'two-person medium shot', camera_angle: 'eye-level documentary angle', lighting: 'soft mixed office light', mood: '协作', location_detail: '办公区过道边', props: '显示器、文件夹、站立高桌', retry_count: 0 },\n  { frame_id: 'S3-F1', scene_name: '咖啡店独处', action: '推门进入咖啡店', time_of_day: '傍晚', shot_type: 'full shot', camera_angle: 'doorway cinematic angle', lighting: 'warm indoor light against cool outdoor light', mood: '放松切换', location_detail: '街角独立咖啡店门口', props: '木门、霓虹小招牌、玻璃反光', retry_count: 0 },\n  { frame_id: 'S3-F2', scene_name: '咖啡店独处', action: '端着咖啡靠窗坐下', time_of_day: '傍晚', shot_type: 'medium shot', camera_angle: 'window side angle', lighting: 'warm tungsten with natural backlight', mood: '松弛', location_detail: '靠窗双人桌', props: '马克杯、菜单、小桌灯', retry_count: 0 },\n  { frame_id: 'S3-F3', scene_name: '咖啡店独处', action: '看向窗外发呆', time_of_day: '黄昏', shot_type: 'close shot', camera_angle: 'profile close-up', lighting: 'soft dusk light', mood: '若有所思', location_detail: '窗边座位', props: '雨痕玻璃、街景虚化、咖啡蒸汽', retry_count: 0 },\n  { frame_id: 'S3-F4', scene_name: '咖啡店独处', action: '在本子上写下一句话', time_of_day: '夜晚', shot_type: 'over-shoulder medium shot', camera_angle: 'writing-focused composition', lighting: 'localized warm lamp light', mood: '内省', location_detail: '安静的角落座位', props: '钢笔、纸质笔记本、甜点盘', retry_count: 0 },\n  { frame_id: 'S4-F1', scene_name: '居家夜晚', action: '回家后把钥匙放到玄关', time_of_day: '夜晚', shot_type: 'full shot', camera_angle: 'home documentary angle', lighting: 'warm entry light', mood: '卸下防备', location_detail: '公寓玄关', props: '鞋柜、钥匙盘、外套挂钩', retry_count: 0 },\n  { frame_id: 'S4-F2', scene_name: '居家夜晚', action: '在厨房倒一杯水', time_of_day: '夜晚', shot_type: 'medium shot', camera_angle: 'kitchen counter side angle', lighting: 'soft practical kitchen light', mood: '日常', location_detail: '简洁厨房', props: '玻璃杯、水壶、台面暖光', retry_count: 0 },\n  { frame_id: 'S4-F3', scene_name: '居家夜晚', action: '窝在沙发上看电脑', time_of_day: '深夜前', shot_type: 'wide interior shot', camera_angle: 'living-room corner angle', lighting: 'lamp light plus screen glow', mood: '安静但未完全下线', location_detail: '客厅沙发区', props: '抱枕、毛毯、茶几、笔记本电脑', retry_count: 0 },\n  { frame_id: 'S4-F4', scene_name: '居家夜晚', action: '关灯前站在窗边', time_of_day: '深夜', shot_type: 'silhouette medium full shot', camera_angle: 'rear three-quarter angle', lighting: 'city night light from outside', mood: '平静收束', location_detail: '高层公寓窗边', props: '窗帘、城市夜景、室内暗部', retry_count: 0 },\n  { frame_id: 'S5-F1', scene_name: '户外周末', action: '沿着河边慢走', time_of_day: '周末上午', shot_type: 'wide shot', camera_angle: 'lateral tracking angle', lighting: 'clean daylight', mood: '松弛', location_detail: '城市河岸步道', props: '树影、栏杆、远处跑步的人', retry_count: 0 },\n  { frame_id: 'S5-F2', scene_name: '户外周末', action: '蹲下系鞋带', time_of_day: '上午', shot_type: 'medium full shot', camera_angle: 'slightly low close angle', lighting: 'natural reflected light', mood: '真实生活感', location_detail: '公园步道边', props: '运动鞋、落叶、长椅', retry_count: 0 },\n  { frame_id: 'S5-F3', scene_name: '户外周末', action: '坐在长椅上喝水', time_of_day: '中午前', shot_type: 'medium shot', camera_angle: 'front eye-level', lighting: 'soft sun filtered by trees', mood: '恢复能量', location_detail: '树荫下长椅', props: '水瓶、背包、风吹树叶', retry_count: 0 },\n  { frame_id: 'S5-F4', scene_name: '户外周末', action: '转身看向远处', time_of_day: '午后', shot_type: 'cinematic medium long shot', camera_angle: 'rear side angle', lighting: 'gentle late afternoon sun', mood: '开放、舒展', location_detail: '开阔草地边缘', props: '风、草地层次、远景城市轮廓', retry_count: 0 }\n];\nreturn frames.map(frame => ({ json: { ...globalConfig, ...frame } }));"
+      },
+      "id": "3",
+      "name": "Build Frame Jobs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "4",
+      "name": "Split In Batches",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"gpt-4.1\",\n  \"input\": [\n    {\n      \"role\": \"system\",\n      \"content\": [\n        {\n          \"type\": \"input_text\",\n          \"text\": \"You are a keyframe consistency director. Lock character identity first. Only scene, action, camera, lighting, time, and props may change. Output strict JSON with fields: positive_prompt, negative_prompt, consistency_checklist, retry_hint.\"\n        }\n      ]\n    },\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"input_text\",\n          \"text\": \"Reference image: {{$json.reference_image}}\\nCharacter name: {{$json.character_name}}\\nVisual style: {{$json.visual_style}}\\nGlobal negative rules: {{$json.global_negative_rules}}\\nFrame ID: {{$json.frame_id}}\\nScene: {{$json.scene_name}}\\nAction: {{$json.action}}\\nTime: {{$json.time_of_day}}\\nShot: {{$json.shot_type}}\\nCamera angle: {{$json.camera_angle}}\\nLighting: {{$json.lighting}}\\nMood: {{$json.mood}}\\nLocation: {{$json.location_detail}}\\nProps: {{$json.props}}\\nRetry count: {{$json.retry_count}}\\nReturn JSON only.\"\n        }\n      ]\n    }\n  ],\n  \"text\": {\n    \"format\": {\n      \"type\": \"json_schema\",\n      \"name\": \"frame_prompt_pack\",\n      \"schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"positive_prompt\": {\"type\": \"string\"},\n          \"negative_prompt\": {\"type\": \"string\"},\n          \"consistency_checklist\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}},\n          \"retry_hint\": {\"type\": \"string\"}\n        },\n        \"required\": [\"positive_prompt\", \"negative_prompt\", \"consistency_checklist\", \"retry_hint\"],\n        \"additionalProperties\": false\n      }\n    }\n  }\n}"
+      },
+      "id": "5",
+      "name": "OpenAI Prompt Pack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1020,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const frame = $json;\nlet parsed = {};\ntry {\n  parsed = JSON.parse(frame.output?.[0]?.content?.[0]?.text || '{}');\n} catch (e) {\n  parsed = {\n    positive_prompt: '',\n    negative_prompt: '',\n    consistency_checklist: ['response_parse_failed'],\n    retry_hint: 'Ensure the LLM returns valid JSON only.'\n  };\n}\nreturn [{ json: { ...$('Split In Batches').item.json, ...parsed } }];"
+      },
+      "id": "6",
+      "name": "Normalize Prompt Pack",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.COMFYUI_WEBHOOK_URL || 'http://localhost:8188/prompt'}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"client_id\": \"keyframe-consistency-agent\",\n  \"prompt\": {\n    \"reference_image\": \"{{$json.reference_image}}\",\n    \"seed_lock\": \"{{$json.seed_lock}}\",\n    \"frame_id\": \"{{$json.frame_id}}\",\n    \"positive_prompt\": \"{{$json.positive_prompt}}\",\n    \"negative_prompt\": \"{{$json.negative_prompt}}\",\n    \"size\": \"1680x1680\"\n  }\n}"
+      },
+      "id": "7",
+      "name": "ComfyUI Render",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"gpt-4.1\",\n  \"input\": [\n    {\n      \"role\": \"system\",\n      \"content\": [\n        {\n          \"type\": \"input_text\",\n          \"text\": \"You are a QA reviewer for a consistent-character image pipeline. Decide pass or fail based on identity consistency, scene differentiation, and low AI artifacts. Return strict JSON only.\"\n        }\n      ]\n    },\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"input_text\",\n          \"text\": \"Frame ID: {{$json.frame_id}}\\nScene: {{$json.scene_name}}\\nAction: {{$json.action}}\\nPositive prompt: {{$json.positive_prompt}}\\nNegative prompt: {{$json.negative_prompt}}\\nChecklist: {{$json.consistency_checklist.join(', ')}}\\nRendered payload: {{JSON.stringify($('ComfyUI Render').item.json)}}\\nReturn JSON with fields qa_pass(boolean), qa_score(number), qa_reason(string), retry_hint(string).\"\n        }\n      ]\n    }\n  ],\n  \"text\": {\n    \"format\": {\n      \"type\": \"json_schema\",\n      \"name\": \"frame_qa\",\n      \"schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"qa_pass\": {\"type\": \"boolean\"},\n          \"qa_score\": {\"type\": \"number\"},\n          \"qa_reason\": {\"type\": \"string\"},\n          \"retry_hint\": {\"type\": \"string\"}\n        },\n        \"required\": [\"qa_pass\", \"qa_score\", \"qa_reason\", \"retry_hint\"],\n        \"additionalProperties\": false\n      }\n    }\n  }\n}"
+      },
+      "id": "8",
+      "name": "OpenAI QA Review",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1800,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "let qa = {};\ntry {\n  qa = JSON.parse($json.output?.[0]?.content?.[0]?.text || '{}');\n} catch (e) {\n  qa = { qa_pass: false, qa_score: 0, qa_reason: 'qa_parse_failed', retry_hint: 'Return valid qa JSON.' };\n}\nreturn [{ json: { ...$('Normalize Prompt Pack').item.json, ...qa } }];"
+      },
+      "id": "9",
+      "name": "Normalize QA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2060,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.qa_pass}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "10",
+      "name": "QA Pass?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"run_id\": \"{{$json.run_id}}\",\n  \"frame_id\": \"{{$json.frame_id}}\",\n  \"scene_name\": \"{{$json.scene_name}}\",\n  \"status\": \"approved\",\n  \"qa_score\": \"{{$json.qa_score}}\",\n  \"qa_reason\": \"{{$json.qa_reason}}\",\n  \"positive_prompt\": \"{{$json.positive_prompt}}\",\n  \"negative_prompt\": \"{{$json.negative_prompt}}\"\n}"
+      },
+      "id": "11",
+      "name": "Approved Frame",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2580,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{$json.retry_count}}",
+              "operation": "smaller",
+              "value2": 2
+            }
+          ]
+        }
+      },
+      "id": "12",
+      "name": "Retry Available?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2580,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = items[0].json;\nreturn [{ json: { ...item, retry_count: item.retry_count + 1, global_negative_rules: `${item.global_negative_rules}, ${item.retry_hint}` } }];"
+      },
+      "id": "13",
+      "name": "Prepare Retry",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2840,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"run_id\": \"{{$json.run_id}}\",\n  \"frame_id\": \"{{$json.frame_id}}\",\n  \"scene_name\": \"{{$json.scene_name}}\",\n  \"status\": \"review_required\",\n  \"qa_score\": \"{{$json.qa_score}}\",\n  \"qa_reason\": \"{{$json.qa_reason}}\",\n  \"retry_count\": \"{{$json.retry_count}}\",\n  \"retry_hint\": \"{{$json.retry_hint}}\"\n}"
+      },
+      "id": "14",
+      "name": "Review Queue Item",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2840,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const approved = $('Approved Frame').all().map(item => item.json);\nconst review = $('Review Queue Item').all().map(item => item.json);\nreturn [{ json: { run_id: $('Set Global Config').first().json.run_id, approved_count: approved.length, review_count: review.length, approved_frames: approved, review_queue: review } }];"
+      },
+      "id": "15",
+      "name": "Build Delivery Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3360,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Global Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Global Config": {
+      "main": [
+        [
+          {
+            "node": "Build Frame Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Frame Jobs": {
+      "main": [
+        [
+          {
+            "node": "Split In Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split In Batches": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Prompt Pack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Delivery Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Prompt Pack": {
+      "main": [
+        [
+          {
+            "node": "Normalize Prompt Pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Prompt Pack": {
+      "main": [
+        [
+          {
+            "node": "ComfyUI Render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ComfyUI Render": {
+      "main": [
+        [
+          {
+            "node": "OpenAI QA Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI QA Review": {
+      "main": [
+        [
+          {
+            "node": "Normalize QA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize QA": {
+      "main": [
+        [
+          {
+            "node": "QA Pass?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "QA Pass?": {
+      "main": [
+        [
+          {
+            "node": "Approved Frame",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retry Available?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved Frame": {
+      "main": [
+        [
+          {
+            "node": "Split In Batches",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Retry Available?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Retry",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Review Queue Item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Retry": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Prompt Pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review Queue Item": {
+      "main": [
+        [
+          {
+            "node": "Split In Batches",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "1"
+}
